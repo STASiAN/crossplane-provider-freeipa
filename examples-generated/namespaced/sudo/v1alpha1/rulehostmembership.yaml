@@ -1,0 +1,17 @@
+apiVersion: sudo.freeipa.m.crossplane.io/v1alpha1
+kind: RuleHostMembership
+metadata:
+  annotations:
+    meta.upbound.io/example-id: sudo/v1alpha1/rulehostmembership
+  labels:
+    testing.upbound.io/example-name: host-0
+  name: host-0
+  namespace: crossplane-system
+spec:
+  forProvider:
+    hostSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    nameSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example

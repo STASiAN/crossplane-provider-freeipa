@@ -1,0 +1,63 @@
+# Lets the developers group log in to the web servers over SSH. Uses the User,
+# Group, Host and HostGroup from identity.yaml and host.yaml.
+apiVersion: hbac.freeipa.m.crossplane.io/v1alpha1
+kind: Policy
+metadata:
+  name: developers-ssh
+  namespace: crossplane-system
+spec:
+  forProvider:
+    name: developers-ssh
+    description: Developers may log in to the web servers over SSH
+    enabled: true
+  providerConfigRef:
+    name: default
+    kind: ProviderConfig
+---
+apiVersion: hbac.freeipa.m.crossplane.io/v1alpha1
+kind: PolicyUserMembership
+metadata:
+  name: developers-ssh-users
+  namespace: crossplane-system
+spec:
+  forProvider:
+    identifier: crossplane
+    nameRef:
+      name: developers-ssh
+    groupsRefs:
+      - name: developers
+  providerConfigRef:
+    name: default
+    kind: ProviderConfig
+---
+apiVersion: hbac.freeipa.m.crossplane.io/v1alpha1
+kind: PolicyHostMembership
+metadata:
+  name: developers-ssh-hosts
+  namespace: crossplane-system
+spec:
+  forProvider:
+    identifier: crossplane
+    nameRef:
+      name: developers-ssh
+    hostgroupsRefs:
+      - name: webservers
+  providerConfigRef:
+    name: default
+    kind: ProviderConfig
+---
+apiVersion: hbac.freeipa.m.crossplane.io/v1alpha1
+kind: PolicyServiceMembership
+metadata:
+  name: developers-ssh-services
+  namespace: crossplane-system
+spec:
+  forProvider:
+    identifier: crossplane
+    nameRef:
+      name: developers-ssh
+    services:
+      - sshd
+  providerConfigRef:
+    name: default
+    kind: ProviderConfig

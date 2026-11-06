@@ -1,0 +1,43 @@
+apiVersion: host.freeipa.m.crossplane.io/v1alpha1
+kind: Host
+metadata:
+  name: web01
+  namespace: crossplane-system
+spec:
+  forProvider:
+    name: web01.example.com
+    description: Managed by Crossplane
+    ipAddress: 192.0.2.10
+    force: true
+  providerConfigRef:
+    name: default
+    kind: ProviderConfig
+---
+apiVersion: host.freeipa.m.crossplane.io/v1alpha1
+kind: HostGroup
+metadata:
+  name: webservers
+  namespace: crossplane-system
+spec:
+  forProvider:
+    name: webservers
+    description: Web servers
+  providerConfigRef:
+    name: default
+    kind: ProviderConfig
+---
+apiVersion: host.freeipa.m.crossplane.io/v1alpha1
+kind: HostGroupMembership
+metadata:
+  name: webservers-members
+  namespace: crossplane-system
+spec:
+  forProvider:
+    identifier: crossplane
+    nameRef:
+      name: webservers
+    hostsRefs:
+      - name: web01
+  providerConfigRef:
+    name: default
+    kind: ProviderConfig

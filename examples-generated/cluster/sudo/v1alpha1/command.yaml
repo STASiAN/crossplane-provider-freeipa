@@ -1,0 +1,12 @@
+apiVersion: sudo.freeipa.crossplane.io/v1alpha1
+kind: Command
+metadata:
+  annotations:
+    meta.upbound.io/example-id: sudo/v1alpha1/command
+  labels:
+    testing.upbound.io/example-name: bash
+  name: bash
+spec:
+  forProvider:
+    description: The bash terminal
+    name: /bin/bash

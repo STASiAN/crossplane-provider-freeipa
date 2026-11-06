@@ -1,0 +1,48 @@
+apiVersion: automember.freeipa.crossplane.io/v1alpha1
+kind: Condition
+metadata:
+  annotations:
+    meta.upbound.io/example-id: automember/v1alpha1/condition
+  labels:
+    testing.upbound.io/example-name: automembercondition
+  name: automembercondition
+spec:
+  forProvider:
+    inclusiveregex:
+    - \.my\.first\.net$
+    - \.my\.second\.net$
+    key: fqdn
+    nameSelector:
+      matchLabels:
+        testing.upbound.io/example-name: automember
+    type: hostgroup
+
+---
+
+apiVersion: automember.freeipa.crossplane.io/v1alpha1
+kind: Rule
+metadata:
+  annotations:
+    meta.upbound.io/example-id: automember/v1alpha1/condition
+  labels:
+    testing.upbound.io/example-name: automember
+  name: automember
+spec:
+  forProvider:
+    name: my-hostgroup
+    type: hostgroup
+
+---
+
+apiVersion: host.freeipa.crossplane.io/v1alpha1
+kind: HostGroup
+metadata:
+  annotations:
+    meta.upbound.io/example-id: automember/v1alpha1/condition
+  labels:
+    testing.upbound.io/example-name: hostgroup
+  name: hostgroup
+spec:
+  forProvider:
+    description: my-hostgroup desc
+    name: my-hostgroup

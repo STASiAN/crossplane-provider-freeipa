@@ -1,0 +1,65 @@
+apiVersion: sudo.freeipa.m.crossplane.io/v1alpha1
+kind: CommandGroupMembership
+metadata:
+  annotations:
+    meta.upbound.io/example-id: sudo/v1alpha1/commandgroupmembership
+  labels:
+    testing.upbound.io/example-name: terminal_bash
+  name: terminal-bash
+  namespace: crossplane-system
+spec:
+  forProvider:
+    nameSelector:
+      matchLabels:
+        testing.upbound.io/example-name: terminals
+    sudocmdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: bash
+
+---
+
+apiVersion: sudo.freeipa.m.crossplane.io/v1alpha1
+kind: Command
+metadata:
+  annotations:
+    meta.upbound.io/example-id: sudo/v1alpha1/commandgroupmembership
+  labels:
+    testing.upbound.io/example-name: bash
+  name: bash
+  namespace: crossplane-system
+spec:
+  forProvider:
+    description: The bash shell
+    name: /bin/bash
+
+---
+
+apiVersion: sudo.freeipa.m.crossplane.io/v1alpha1
+kind: Command
+metadata:
+  annotations:
+    meta.upbound.io/example-id: sudo/v1alpha1/commandgroupmembership
+  labels:
+    testing.upbound.io/example-name: fish
+  name: fish
+  namespace: crossplane-system
+spec:
+  forProvider:
+    description: The fish shell
+    name: /bin/fish
+
+---
+
+apiVersion: sudo.freeipa.m.crossplane.io/v1alpha1
+kind: CommandGroup
+metadata:
+  annotations:
+    meta.upbound.io/example-id: sudo/v1alpha1/commandgroupmembership
+  labels:
+    testing.upbound.io/example-name: terminals
+  name: terminals
+  namespace: crossplane-system
+spec:
+  forProvider:
+    description: The terminals allowed to be sudoed
+    name: terminals

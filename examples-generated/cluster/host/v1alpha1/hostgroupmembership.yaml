@@ -1,0 +1,16 @@
+apiVersion: host.freeipa.crossplane.io/v1alpha1
+kind: HostGroupMembership
+metadata:
+  annotations:
+    meta.upbound.io/example-id: host/v1alpha1/hostgroupmembership
+  labels:
+    testing.upbound.io/example-name: test-0
+  name: test-0
+spec:
+  forProvider:
+    hostSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    nameSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example

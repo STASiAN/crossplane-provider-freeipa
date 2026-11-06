@@ -1,0 +1,16 @@
+apiVersion: sudo.freeipa.crossplane.io/v1alpha1
+kind: RuleRunAsGroupMembership
+metadata:
+  annotations:
+    meta.upbound.io/example-id: sudo/v1alpha1/rulerunasgroupmembership
+  labels:
+    testing.upbound.io/example-name: group-0
+  name: group-0
+spec:
+  forProvider:
+    nameSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    runasgroupSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example

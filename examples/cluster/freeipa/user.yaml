@@ -1,0 +1,14 @@
+apiVersion: identity.freeipa.crossplane.io/v1alpha1
+kind: User
+metadata:
+  name: jdoe
+spec:
+  forProvider:
+    name: jdoe
+    firstName: John
+    lastName: Doe
+    emailAddress:
+      - jdoe@example.com
+    loginShell: /bin/bash
+  providerConfigRef:
+    name: default

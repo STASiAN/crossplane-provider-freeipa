@@ -1,0 +1,19 @@
+apiVersion: identity.freeipa.m.crossplane.io/v1alpha1
+kind: User
+metadata:
+  annotations:
+    meta.upbound.io/example-id: identity/v1alpha1/user
+  labels:
+    testing.upbound.io/example-name: user-1
+  name: user-1
+  namespace: crossplane-system
+spec:
+  forProvider:
+    emailAddress:
+    - roman@example.com
+    firstName: Roman
+    lastName: Roman
+    name: roman
+    telephoneNumbers:
+    - "+380982555429"
+    - 2-10-11

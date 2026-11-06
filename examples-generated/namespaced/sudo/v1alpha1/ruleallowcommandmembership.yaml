@@ -1,0 +1,17 @@
+apiVersion: sudo.freeipa.m.crossplane.io/v1alpha1
+kind: RuleAllowCommandMembership
+metadata:
+  annotations:
+    meta.upbound.io/example-id: sudo/v1alpha1/ruleallowcommandmembership
+  labels:
+    testing.upbound.io/example-name: allowed_cmd
+  name: allowed-cmd
+  namespace: crossplane-system
+spec:
+  forProvider:
+    nameSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    sudocmdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example

@@ -1,0 +1,583 @@
+---
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  annotations:
+    controller-gen.kubebuilder.io/version: v0.20.1
+  name: zones.dns.freeipa.crossplane.io
+spec:
+  group: dns.freeipa.crossplane.io
+  names:
+    categories:
+    - crossplane
+    - managed
+    - freeipa
+    kind: Zone
+    listKind: ZoneList
+    plural: zones
+    singular: zone
+  scope: Cluster
+  versions:
+  - additionalPrinterColumns:
+    - jsonPath: .status.conditions[?(@.type=='Synced')].status
+      name: SYNCED
+      type: string
+    - jsonPath: .status.conditions[?(@.type=='Ready')].status
+      name: READY
+      type: string
+    - jsonPath: .metadata.annotations.crossplane\.io/external-name
+      name: EXTERNAL-NAME
+      type: string
+    - jsonPath: .metadata.creationTimestamp
+      name: AGE
+      type: date
+    name: v1alpha1
+    schema:
+      openAPIV3Schema:
+        description: Zone is the Schema for the Zones API. FreeIPA DNS Zone resource
+        properties:
+          apiVersion:
+            description: |-
+              APIVersion defines the versioned schema of this representation of an object.
+              Servers should convert recognized schemas to the latest internal value, and
+              may reject unrecognized values.
+              More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
+            type: string
+          kind:
+            description: |-
+              Kind is a string value representing the REST resource this object represents.
+              Servers may infer this from the endpoint the client submits requests to.
+              Cannot be updated.
+              In CamelCase.
+              More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
+            type: string
+          metadata:
+            type: object
+          spec:
+            description: ZoneSpec defines the desired state of Zone
+            properties:
+              deletionPolicy:
+                default: Delete
+                description: |-
+                  DeletionPolicy specifies what will happen to the underlying external
+                  when this managed resource is deleted - either "Delete" or "Orphan" the
+                  external resource.
+                  This field is planned to be deprecated in favor of the ManagementPolicies
+                  field in a future release. Currently, both could be set independently and
+                  non-default values would be honored if the feature flag is enabled.
+                  See the design doc for more information: https://github.com/crossplane/crossplane/blob/499895a25d1a1a0ba1604944ef98ac7a1a71f197/design/design-doc-observe-only-resources.md?plain=1#L223
+                enum:
+                - Orphan
+                - Delete
+                type: string
+              forProvider:
+                properties:
+                  adminEmailAddress:
+                    description: |-
+                      mail address
+                      Administrator e-mail address
+                    type: string
+                  allowInlineDnssecSigning:
+                    description: |-
+                      (Boolean) Allow inline DNSSEC signing of records in the zone
+                      Allow inline DNSSEC signing of records in the zone
+                    type: boolean
+                  allowPrtSync:
+                    description: |-
+                      (Boolean) Allow synchronization of forward (A, AAAA) and reverse (PTR) records in the zone
+                      Allow synchronization of forward (A, AAAA) and reverse (PTR) records in the zone
+                    type: boolean
+                  allowQuery:
+                    description: |-
+                      (String) Semicolon separated list of IP addresses or networks which are allowed to issue queries
+                      Semicolon separated list of IP addresses or networks which are allowed to issue queries
+                    type: string
+                  allowTransfer:
+                    description: |-
+                      (String) Semicolon separated list of IP addresses or networks which are allowed to transfer the zone
+                      Semicolon separated list of IP addresses or networks which are allowed to transfer the zone
+                    type: string
+                  authoritativeNameserver:
+                    description: |-
+                      (String) Authoritative nameserver domain name
+                      Authoritative nameserver domain name
+                    type: string
+                  bindUpdatePolicy:
+                    description: |-
+                      (String) BIND update policy
+                      BIND update policy
+                    type: string
+                  defaultTtl:
+                    description: |-
+                      (Number) Time to live for records without explicit TTL definition
+                      Time to live for records without explicit TTL definition
+                    type: number
+                  disableZone:
+                    description: |-
+                      (Boolean) Allow disabled the zone
+                      Allow disabled the zone
+                    type: boolean
+                  dynamicUpdates:
+                    description: |-
+                      (Boolean) Allow dynamic updates
+                      Allow dynamic updates
+                    type: boolean
+                  isReverseZone:
+                    description: |-
+                      (Boolean) Allow create the reverse zone
+                      Allow create the reverse zone
+                    type: boolean
+                  nsec3paramRecord:
+                    description: |-
+                      (String) NSEC3PARAM record for zone in format: hash_algorithm flags iterations salt
+                      NSEC3PARAM record for zone in format: hash_algorithm flags iterations salt
+                    type: string
+                  skipNameserverCheck:
+                    description: |-
+                      (Boolean) Force DNS zone creation even if nameserver is not resolvable
+                      Force DNS zone creation even if nameserver is not resolvable
+                    type: boolean
+                  skipOverlapCheck:
+                    description: |-
+                      (Boolean) Force DNS zone creation even if it will overlap with an existing zone
+                      Force DNS zone creation even if it will overlap with an existing zone
+                    type: boolean
+                  soaExpire:
+                    description: |-
+                      (Number) SOA record expire time
+                      SOA record expire time
+                    type: number
+                  soaMinimum:
+                    description: |-
+                      (Number) How long should negative responses be cached
+                      How long should negative responses be cached
+                    type: number
+                  soaRefresh:
+                    description: |-
+                      (Number) SOA record refresh time
+                      SOA record refresh time
+                    type: number
+                  soaRetry:
+                    description: |-
+                      (Number) SOA record retry time
+                      SOA record retry time
+                    type: number
+                  ttl:
+                    description: |-
+                      (Number) Time to live for records at zone apex
+                      Time to live for records at zone apex
+                    type: number
+                  zoneForwarders:
+                    description: |-
+                      zone forwarders. A custom port can be specified for each forwarder using a standard format IP_ADDRESS port PORT
+                      Per-zone forwarders. A custom port can be specified for each forwarder using a standard format IP_ADDRESS port PORT
+                    items:
+                      type: string
+                    type: array
+                  zoneName:
+                    description: |-
+                      (String) Zone name (FQDN)
+                      Zone name (FQDN)
+                    type: string
+                type: object
+              initProvider:
+                description: |-
+                  THIS IS A BETA FIELD. It will be honored
+                  unless the Management Policies feature flag is disabled.
+                  InitProvider holds the same fields as ForProvider, with the exception
+                  of Identifier and other resource reference fields. The fields that are
+                  in InitProvider are merged into ForProvider when the resource is created.
+                  The same fields are also added to the terraform ignore_changes hook, to
+                  avoid updating them after creation. This is useful for fields that are
+                  required on creation, but we do not desire to update them after creation,
+                  for example because of an external controller is managing them, like an
+                  autoscaler.
+                properties:
+                  adminEmailAddress:
+                    description: |-
+                      mail address
+                      Administrator e-mail address
+                    type: string
+                  allowInlineDnssecSigning:
+                    description: |-
+                      (Boolean) Allow inline DNSSEC signing of records in the zone
+                      Allow inline DNSSEC signing of records in the zone
+                    type: boolean
+                  allowPrtSync:
+                    description: |-
+                      (Boolean) Allow synchronization of forward (A, AAAA) and reverse (PTR) records in the zone
+                      Allow synchronization of forward (A, AAAA) and reverse (PTR) records in the zone
+                    type: boolean
+                  allowQuery:
+                    description: |-
+                      (String) Semicolon separated list of IP addresses or networks which are allowed to issue queries
+                      Semicolon separated list of IP addresses or networks which are allowed to issue queries
+                    type: string
+                  allowTransfer:
+                    description: |-
+                      (String) Semicolon separated list of IP addresses or networks which are allowed to transfer the zone
+                      Semicolon separated list of IP addresses or networks which are allowed to transfer the zone
+                    type: string
+                  authoritativeNameserver:
+                    description: |-
+                      (String) Authoritative nameserver domain name
+                      Authoritative nameserver domain name
+                    type: string
+                  bindUpdatePolicy:
+                    description: |-
+                      (String) BIND update policy
+                      BIND update policy
+                    type: string
+                  defaultTtl:
+                    description: |-
+                      (Number) Time to live for records without explicit TTL definition
+                      Time to live for records without explicit TTL definition
+                    type: number
+                  disableZone:
+                    description: |-
+                      (Boolean) Allow disabled the zone
+                      Allow disabled the zone
+                    type: boolean
+                  dynamicUpdates:
+                    description: |-
+                      (Boolean) Allow dynamic updates
+                      Allow dynamic updates
+                    type: boolean
+                  isReverseZone:
+                    description: |-
+                      (Boolean) Allow create the reverse zone
+                      Allow create the reverse zone
+                    type: boolean
+                  nsec3paramRecord:
+                    description: |-
+                      (String) NSEC3PARAM record for zone in format: hash_algorithm flags iterations salt
+                      NSEC3PARAM record for zone in format: hash_algorithm flags iterations salt
+                    type: string
+                  skipNameserverCheck:
+                    description: |-
+                      (Boolean) Force DNS zone creation even if nameserver is not resolvable
+                      Force DNS zone creation even if nameserver is not resolvable
+                    type: boolean
+                  skipOverlapCheck:
+                    description: |-
+                      (Boolean) Force DNS zone creation even if it will overlap with an existing zone
+                      Force DNS zone creation even if it will overlap with an existing zone
+                    type: boolean
+                  soaExpire:
+                    description: |-
+                      (Number) SOA record expire time
+                      SOA record expire time
+                    type: number
+                  soaMinimum:
+                    description: |-
+                      (Number) How long should negative responses be cached
+                      How long should negative responses be cached
+                    type: number
+                  soaRefresh:
+                    description: |-
+                      (Number) SOA record refresh time
+                      SOA record refresh time
+                    type: number
+                  soaRetry:
+                    description: |-
+                      (Number) SOA record retry time
+                      SOA record retry time
+                    type: number
+                  ttl:
+                    description: |-
+                      (Number) Time to live for records at zone apex
+                      Time to live for records at zone apex
+                    type: number
+                  zoneForwarders:
+                    description: |-
+                      zone forwarders. A custom port can be specified for each forwarder using a standard format IP_ADDRESS port PORT
+                      Per-zone forwarders. A custom port can be specified for each forwarder using a standard format IP_ADDRESS port PORT
+                    items:
+                      type: string
+                    type: array
+                  zoneName:
+                    description: |-
+                      (String) Zone name (FQDN)
+                      Zone name (FQDN)
+                    type: string
+                type: object
+              managementPolicies:
+                default:
+                - '*'
+                description: |-
+                  THIS IS A BETA FIELD. It is on by default but can be opted out
+                  through a Crossplane feature flag.
+                  ManagementPolicies specify the array of actions Crossplane is allowed to
+                  take on the managed and external resources.
+                  This field is planned to replace the DeletionPolicy field in a future
+                  release. Currently, both could be set independently and non-default
+                  values would be honored if the feature flag is enabled. If both are
+                  custom, the DeletionPolicy field will be ignored.
+                  See the design doc for more information: https://github.com/crossplane/crossplane/blob/499895a25d1a1a0ba1604944ef98ac7a1a71f197/design/design-doc-observe-only-resources.md?plain=1#L223
+                  and this one: https://github.com/crossplane/crossplane/blob/444267e84783136daa93568b364a5f01228cacbe/design/one-pager-ignore-changes.md
+                items:
+                  description: |-
+                    A ManagementAction represents an action that the Crossplane controllers
+                    can take on an external resource.
+                  enum:
+                  - Observe
+                  - Create
+                  - Update
+                  - Delete
+                  - LateInitialize
+                  - '*'
+                  type: string
+                type: array
+              providerConfigRef:
+                default:
+                  name: default
+                description: |-
+                  ProviderConfigReference specifies how the provider that will be used to
+                  create, observe, update, and delete this managed resource should be
+                  configured.
+                properties:
+                  name:
+                    description: Name of the referenced object.
+                    type: string
+                  policy:
+                    description: Policies for referencing.
+                    properties:
+                      resolution:
+                        default: Required
+                        description: |-
+                          Resolution specifies whether resolution of this reference is required.
+                          The default is 'Required', which means the reconcile will fail if the
+                          reference cannot be resolved. 'Optional' means this reference will be
+                          a no-op if it cannot be resolved.
+                        enum:
+                        - Required
+                        - Optional
+                        type: string
+                      resolve:
+                        description: |-
+                          Resolve specifies when this reference should be resolved. The default
+                          is 'IfNotPresent', which will attempt to resolve the reference only when
+                          the corresponding field is not present. Use 'Always' to resolve the
+                          reference on every reconcile.
+                        enum:
+                        - Always
+                        - IfNotPresent
+                        type: string
+                    type: object
+                required:
+                - name
+                type: object
+              writeConnectionSecretToRef:
+                description: |-
+                  WriteConnectionSecretToReference specifies the namespace and name of a
+                  Secret to which any connection details for this managed resource should
+                  be written. Connection details frequently include the endpoint, username,
+                  and password required to connect to the managed resource.
+                properties:
+                  name:
+                    description: Name of the secret.
+                    type: string
+                  namespace:
+                    description: Namespace of the secret.
+                    type: string
+                required:
+                - name
+                - namespace
+                type: object
+            required:
+            - forProvider
+            type: object
+            x-kubernetes-validations:
+            - message: spec.forProvider.zoneName is a required parameter
+              rule: '!(''*'' in self.managementPolicies || ''Create'' in self.managementPolicies
+                || ''Update'' in self.managementPolicies) || has(self.forProvider.zoneName)
+                || (has(self.initProvider) && has(self.initProvider.zoneName))'
+          status:
+            description: ZoneStatus defines the observed state of Zone.
+            properties:
+              atProvider:
+                properties:
+                  adminEmailAddress:
+                    description: |-
+                      mail address
+                      Administrator e-mail address
+                    type: string
+                  allowInlineDnssecSigning:
+                    description: |-
+                      (Boolean) Allow inline DNSSEC signing of records in the zone
+                      Allow inline DNSSEC signing of records in the zone
+                    type: boolean
+                  allowPrtSync:
+                    description: |-
+                      (Boolean) Allow synchronization of forward (A, AAAA) and reverse (PTR) records in the zone
+                      Allow synchronization of forward (A, AAAA) and reverse (PTR) records in the zone
+                    type: boolean
+                  allowQuery:
+                    description: |-
+                      (String) Semicolon separated list of IP addresses or networks which are allowed to issue queries
+                      Semicolon separated list of IP addresses or networks which are allowed to issue queries
+                    type: string
+                  allowTransfer:
+                    description: |-
+                      (String) Semicolon separated list of IP addresses or networks which are allowed to transfer the zone
+                      Semicolon separated list of IP addresses or networks which are allowed to transfer the zone
+                    type: string
+                  authoritativeNameserver:
+                    description: |-
+                      (String) Authoritative nameserver domain name
+                      Authoritative nameserver domain name
+                    type: string
+                  bindUpdatePolicy:
+                    description: |-
+                      (String) BIND update policy
+                      BIND update policy
+                    type: string
+                  computedZoneName:
+                    description: |-
+                      (String) Real zone name compatible with ARPA (ie: domain.tld.)
+                      Real zone name compatible with ARPA (ie: `domain.tld.`)
+                    type: string
+                  defaultTtl:
+                    description: |-
+                      (Number) Time to live for records without explicit TTL definition
+                      Time to live for records without explicit TTL definition
+                    type: number
+                  disableZone:
+                    description: |-
+                      (Boolean) Allow disabled the zone
+                      Allow disabled the zone
+                    type: boolean
+                  dynamicUpdates:
+                    description: |-
+                      (Boolean) Allow dynamic updates
+                      Allow dynamic updates
+                    type: boolean
+                  id:
+                    description: (String) ID of the resource
+                    type: string
+                  isReverseZone:
+                    description: |-
+                      (Boolean) Allow create the reverse zone
+                      Allow create the reverse zone
+                    type: boolean
+                  nsec3paramRecord:
+                    description: |-
+                      (String) NSEC3PARAM record for zone in format: hash_algorithm flags iterations salt
+                      NSEC3PARAM record for zone in format: hash_algorithm flags iterations salt
+                    type: string
+                  skipNameserverCheck:
+                    description: |-
+                      (Boolean) Force DNS zone creation even if nameserver is not resolvable
+                      Force DNS zone creation even if nameserver is not resolvable
+                    type: boolean
+                  skipOverlapCheck:
+                    description: |-
+                      (Boolean) Force DNS zone creation even if it will overlap with an existing zone
+                      Force DNS zone creation even if it will overlap with an existing zone
+                    type: boolean
+                  soaExpire:
+                    description: |-
+                      (Number) SOA record expire time
+                      SOA record expire time
+                    type: number
+                  soaMinimum:
+                    description: |-
+                      (Number) How long should negative responses be cached
+                      How long should negative responses be cached
+                    type: number
+                  soaRefresh:
+                    description: |-
+                      (Number) SOA record refresh time
+                      SOA record refresh time
+                    type: number
+                  soaRetry:
+                    description: |-
+                      (Number) SOA record retry time
+                      SOA record retry time
+                    type: number
+                  ttl:
+                    description: |-
+                      (Number) Time to live for records at zone apex
+                      Time to live for records at zone apex
+                    type: number
+                  zoneForwarders:
+                    description: |-
+                      zone forwarders. A custom port can be specified for each forwarder using a standard format IP_ADDRESS port PORT
+                      Per-zone forwarders. A custom port can be specified for each forwarder using a standard format IP_ADDRESS port PORT
+                    items:
+                      type: string
+                    type: array
+                  zoneName:
+                    description: |-
+                      (String) Zone name (FQDN)
+                      Zone name (FQDN)
+                    type: string
+                type: object
+              conditions:
+                description: Conditions of the resource.
+                items:
+                  description: A Condition that may apply to a resource.
+                  properties:
+                    lastTransitionTime:
+                      description: |-
+                        LastTransitionTime is the last time this condition transitioned from one
+                        status to another.
+                      format: date-time
+                      type: string
+                    message:
+                      description: |-
+                        A Message containing details about this condition's last transition from
+                        one status to another, if any.
+                      type: string
+                    observedGeneration:
+                      description: |-
+                        ObservedGeneration represents the .metadata.generation that the condition was set based upon.
+                        For instance, if .metadata.generation is currently 12, but the .status.conditions[x].observedGeneration is 9, the condition is out of date
+                        with respect to the current state of the instance.
+                      format: int64
+                      type: integer
+                    reason:
+                      description: A Reason for this condition's last transition from
+                        one status to another.
+                      type: string
+                    status:
+                      description: Status of this condition; is it currently True,
+                        False, or Unknown?
+                      type: string
+                    type:
+                      description: |-
+                        Type of this condition. At most one of each condition type may apply to
+                        a resource at any point in time.
+                      type: string
+                  required:
+                  - lastTransitionTime
+                  - reason
+                  - status
+                  - type
+                  type: object
+                type: array
+                x-kubernetes-list-map-keys:
+                - type
+                x-kubernetes-list-type: map
+              lastHandledReconcileAt:
+                description: |-
+                  LastHandledReconcileAt holds the value of the most recent
+                  reconcile-requested-at annotation token that the controller has
+                  processed. Users can compare this to the annotation to determine
+                  whether a reconcile request has been handled.
+                type: string
+              observedGeneration:
+                description: |-
+                  ObservedGeneration is the latest metadata.generation
+                  which resulted in either a ready state, or stalled due to error
+                  it can not recover from without human intervention.
+                format: int64
+                type: integer
+            type: object
+        required:
+        - spec
+        type: object
+    served: true
+    storage: true
+    subresources:
+      status: {}

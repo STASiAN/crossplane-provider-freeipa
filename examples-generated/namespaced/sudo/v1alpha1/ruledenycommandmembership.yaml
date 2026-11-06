@@ -1,0 +1,17 @@
+apiVersion: sudo.freeipa.m.crossplane.io/v1alpha1
+kind: RuleDenyCommandMembership
+metadata:
+  annotations:
+    meta.upbound.io/example-id: sudo/v1alpha1/ruledenycommandmembership
+  labels:
+    testing.upbound.io/example-name: denied_cmd
+  name: denied-cmd
+  namespace: crossplane-system
+spec:
+  forProvider:
+    nameSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    sudocmdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example

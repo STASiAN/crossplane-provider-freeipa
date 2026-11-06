@@ -1,0 +1,47 @@
+apiVersion: identity.freeipa.m.crossplane.io/v1alpha1
+kind: User
+metadata:
+  name: jdoe
+  namespace: crossplane-system
+spec:
+  forProvider:
+    name: jdoe
+    firstName: John
+    lastName: Doe
+    emailAddress:
+      - jdoe@example.com
+    loginShell: /bin/bash
+  providerConfigRef:
+    name: default
+    kind: ProviderConfig
+---
+apiVersion: identity.freeipa.m.crossplane.io/v1alpha1
+kind: Group
+metadata:
+  name: developers
+  namespace: crossplane-system
+spec:
+  forProvider:
+    name: developers
+    description: Developers
+  providerConfigRef:
+    name: default
+    kind: ProviderConfig
+---
+# Adds the users to the group. `identifier` distinguishes several list-based
+# memberships of the same group.
+apiVersion: identity.freeipa.m.crossplane.io/v1alpha1
+kind: GroupMembership
+metadata:
+  name: developers-members
+  namespace: crossplane-system
+spec:
+  forProvider:
+    identifier: crossplane
+    nameRef:
+      name: developers
+    usersRefs:
+      - name: jdoe
+  providerConfigRef:
+    name: default
+    kind: ProviderConfig

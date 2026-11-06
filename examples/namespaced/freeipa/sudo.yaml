@@ -1,0 +1,119 @@
+# Lets the developers group restart services on the web servers without a
+# password. Uses the Group and HostGroup from identity.yaml and host.yaml.
+apiVersion: sudo.freeipa.m.crossplane.io/v1alpha1
+kind: Command
+metadata:
+  name: systemctl
+  namespace: crossplane-system
+spec:
+  forProvider:
+    name: /usr/bin/systemctl
+    description: systemctl
+  providerConfigRef:
+    name: default
+    kind: ProviderConfig
+---
+apiVersion: sudo.freeipa.m.crossplane.io/v1alpha1
+kind: CommandGroup
+metadata:
+  name: service-management
+  namespace: crossplane-system
+spec:
+  forProvider:
+    name: service-management
+    description: Service management commands
+  providerConfigRef:
+    name: default
+    kind: ProviderConfig
+---
+apiVersion: sudo.freeipa.m.crossplane.io/v1alpha1
+kind: CommandGroupMembership
+metadata:
+  name: service-management-commands
+  namespace: crossplane-system
+spec:
+  forProvider:
+    identifier: crossplane
+    nameRef:
+      name: service-management
+    sudocmdsRefs:
+      - name: systemctl
+  providerConfigRef:
+    name: default
+    kind: ProviderConfig
+---
+apiVersion: sudo.freeipa.m.crossplane.io/v1alpha1
+kind: Rule
+metadata:
+  name: developers-services
+  namespace: crossplane-system
+spec:
+  forProvider:
+    name: developers-services
+    description: Developers may manage services on the web servers
+    enabled: true
+  providerConfigRef:
+    name: default
+    kind: ProviderConfig
+---
+apiVersion: sudo.freeipa.m.crossplane.io/v1alpha1
+kind: RuleUserMembership
+metadata:
+  name: developers-services-users
+  namespace: crossplane-system
+spec:
+  forProvider:
+    identifier: crossplane
+    nameRef:
+      name: developers-services
+    groupsRefs:
+      - name: developers
+  providerConfigRef:
+    name: default
+    kind: ProviderConfig
+---
+apiVersion: sudo.freeipa.m.crossplane.io/v1alpha1
+kind: RuleHostMembership
+metadata:
+  name: developers-services-hosts
+  namespace: crossplane-system
+spec:
+  forProvider:
+    identifier: crossplane
+    nameRef:
+      name: developers-services
+    hostgroupsRefs:
+      - name: webservers
+  providerConfigRef:
+    name: default
+    kind: ProviderConfig
+---
+apiVersion: sudo.freeipa.m.crossplane.io/v1alpha1
+kind: RuleAllowCommandMembership
+metadata:
+  name: developers-services-commands
+  namespace: crossplane-system
+spec:
+  forProvider:
+    identifier: crossplane
+    nameRef:
+      name: developers-services
+    sudocmdGroupsRefs:
+      - name: service-management
+  providerConfigRef:
+    name: default
+    kind: ProviderConfig
+---
+apiVersion: sudo.freeipa.m.crossplane.io/v1alpha1
+kind: RuleOption
+metadata:
+  name: developers-services-nopasswd
+  namespace: crossplane-system
+spec:
+  forProvider:
+    option: "!authenticate"
+    nameRef:
+      name: developers-services
+  providerConfigRef:
+    name: default
+    kind: ProviderConfig

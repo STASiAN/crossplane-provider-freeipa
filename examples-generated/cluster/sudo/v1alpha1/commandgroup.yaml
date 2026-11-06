@@ -1,0 +1,12 @@
+apiVersion: sudo.freeipa.crossplane.io/v1alpha1
+kind: CommandGroup
+metadata:
+  annotations:
+    meta.upbound.io/example-id: sudo/v1alpha1/commandgroup
+  labels:
+    testing.upbound.io/example-name: service_management
+  name: service-management
+spec:
+  forProvider:
+    description: Service management related sudo commands
+    name: service-management

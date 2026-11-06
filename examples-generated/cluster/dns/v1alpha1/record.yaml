@@ -1,0 +1,33 @@
+apiVersion: dns.freeipa.crossplane.io/v1alpha1
+kind: Record
+metadata:
+  annotations:
+    meta.upbound.io/example-id: dns/v1alpha1/record
+  labels:
+    testing.upbound.io/example-name: record-8
+  name: record-8
+spec:
+  forProvider:
+    name: test-record
+    records:
+    - 192.168.10.10
+    - 192.168.10.11
+    type: A
+    zoneNameSelector:
+      matchLabels:
+        testing.upbound.io/example-name: freeipa_dns_zone
+
+---
+
+apiVersion: dns.freeipa.crossplane.io/v1alpha1
+kind: Zone
+metadata:
+  annotations:
+    meta.upbound.io/example-id: dns/v1alpha1/record
+  labels:
+    testing.upbound.io/example-name: dns_zone-2
+  name: dns-zone-2
+spec:
+  forProvider:
+    skipOverlapCheck: true
+    zoneName: test.roman.com.ua.

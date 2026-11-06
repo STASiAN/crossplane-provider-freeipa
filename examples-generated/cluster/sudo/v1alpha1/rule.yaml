@@ -1,0 +1,12 @@
+apiVersion: sudo.freeipa.crossplane.io/v1alpha1
+kind: Rule
+metadata:
+  annotations:
+    meta.upbound.io/example-id: sudo/v1alpha1/rule
+  labels:
+    testing.upbound.io/example-name: sysadmins
+  name: sysadmins
+spec:
+  forProvider:
+    description: Sysadmins have all permissions
+    name: sysadmins

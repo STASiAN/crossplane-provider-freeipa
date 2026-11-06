@@ -1,0 +1,18 @@
+apiVersion: dns.freeipa.m.crossplane.io/v1alpha1
+kind: ForwardZone
+metadata:
+  annotations:
+    meta.upbound.io/example-id: dns/v1alpha1/forwardzone
+  labels:
+    testing.upbound.io/example-name: internal
+  name: internal
+  namespace: crossplane-system
+spec:
+  forProvider:
+    disableZone: false
+    forwardPolicy: only
+    forwarders:
+    - 10.0.0.10
+    - 10.0.0.11 port 5353
+    skipOverlapCheck: true
+    zoneName: internal.example.lan

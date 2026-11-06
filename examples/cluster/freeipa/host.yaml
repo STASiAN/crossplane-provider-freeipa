@@ -1,0 +1,12 @@
+apiVersion: host.freeipa.crossplane.io/v1alpha1
+kind: Host
+metadata:
+  name: web01
+spec:
+  forProvider:
+    name: web01.example.com
+    description: Managed by Crossplane
+    ipAddress: 192.0.2.10
+    force: true
+  providerConfigRef:
+    name: default

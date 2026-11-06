@@ -1,0 +1,17 @@
+apiVersion: identity.freeipa.m.crossplane.io/v1alpha1
+kind: GroupMembership
+metadata:
+  annotations:
+    meta.upbound.io/example-id: identity/v1alpha1/groupmembership
+  labels:
+    testing.upbound.io/example-name: test-0
+  name: test-0
+  namespace: crossplane-system
+spec:
+  forProvider:
+    nameSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    userSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example

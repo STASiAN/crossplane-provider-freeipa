@@ -1,0 +1,16 @@
+apiVersion: dns.freeipa.m.crossplane.io/v1alpha1
+kind: GlobalConfig
+metadata:
+  annotations:
+    meta.upbound.io/example-id: dns/v1alpha1/globalconfig
+  labels:
+    testing.upbound.io/example-name: global
+  name: global
+  namespace: crossplane-system
+spec:
+  forProvider:
+    allowSyncPtr: true
+    forwardPolicy: first
+    forwarders:
+    - 1.1.1.1
+    - 8.8.8.8 port 5353

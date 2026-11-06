@@ -1,0 +1,34 @@
+apiVersion: hbac.freeipa.m.crossplane.io/v1alpha1
+kind: PolicyHostMembership
+metadata:
+  annotations:
+    meta.upbound.io/example-id: hbac/v1alpha1/policyhostmembership
+  labels:
+    testing.upbound.io/example-name: hbac-host-1
+  name: hbac-host-1
+  namespace: crossplane-system
+spec:
+  forProvider:
+    hostSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    nameSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+
+---
+
+apiVersion: hbac.freeipa.m.crossplane.io/v1alpha1
+kind: Policy
+metadata:
+  annotations:
+    meta.upbound.io/example-id: hbac/v1alpha1/policyhostmembership
+  labels:
+    testing.upbound.io/example-name: hbac-0
+  name: hbac-0
+  namespace: crossplane-system
+spec:
+  forProvider:
+    description: Test HBAC policy
+    enabled: true
+    name: test-hbac

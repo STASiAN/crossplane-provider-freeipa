@@ -1,0 +1,16 @@
+apiVersion: sudo.freeipa.crossplane.io/v1alpha1
+kind: RuleRunAsUserMembership
+metadata:
+  annotations:
+    meta.upbound.io/example-id: sudo/v1alpha1/rulerunasusermembership
+  labels:
+    testing.upbound.io/example-name: user-0
+  name: user-0
+spec:
+  forProvider:
+    nameSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    runasuserSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example

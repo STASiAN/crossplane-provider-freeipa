@@ -1,0 +1,30 @@
+apiVersion: dns.freeipa.m.crossplane.io/v1alpha1
+kind: Zone
+metadata:
+  name: example-com
+  namespace: crossplane-system
+spec:
+  forProvider:
+    zoneName: example.com
+    dynamicUpdates: false
+  providerConfigRef:
+    name: default
+    kind: ProviderConfig
+---
+apiVersion: dns.freeipa.m.crossplane.io/v1alpha1
+kind: Record
+metadata:
+  name: web01-a
+  namespace: crossplane-system
+spec:
+  forProvider:
+    name: web01
+    type: A
+    records:
+      - 192.0.2.10
+    ttl: 300
+    zoneNameRef:
+      name: example-com
+  providerConfigRef:
+    name: default
+    kind: ProviderConfig
