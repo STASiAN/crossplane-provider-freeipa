@@ -166,24 +166,31 @@ func caCertificatePath(v any, dir string) (string, error) {
 // else could add user info, a path or a query to the URL.
 func validHost(host string) bool {
 	if rest, ok := strings.CutPrefix(host, "["); ok {
-		addr, port, ok := strings.Cut(rest, "]")
-		if !ok {
-			return false
-		}
-		ip, err := netip.ParseAddr(addr)
-		if err != nil || !ip.Is6() || ip.Zone() != "" {
-			return false
-		}
-		if port == "" {
-			return true
-		}
-		return strings.HasPrefix(port, ":") && validPort(port[1:])
+		return validBracketedHost(rest)
 	}
 	name, port, hasPort := strings.Cut(host, ":")
 	if hasPort && !validPort(port) {
 		return false
 	}
 	return len(name) <= 253 && hostnameRE.MatchString(name)
+}
+
+// validBracketedHost reports whether rest, the part of a host after its
+// opening bracket, is an IPv6 address without a zone, the closing bracket
+// and an optional port.
+func validBracketedHost(rest string) bool {
+	addr, port, ok := strings.Cut(rest, "]")
+	if !ok {
+		return false
+	}
+	ip, err := netip.ParseAddr(addr)
+	if err != nil || !ip.Is6() || ip.Zone() != "" {
+		return false
+	}
+	if port == "" {
+		return true
+	}
+	return strings.HasPrefix(port, ":") && validPort(port[1:])
 }
 
 func validPort(port string) bool {
