@@ -3,10 +3,14 @@ package clients
 import (
 	"context"
 	"crypto/sha256"
+	"crypto/x509"
 	"encoding/hex"
 	"encoding/json"
+	"net/netip"
 	"os"
 	"path/filepath"
+	"regexp"
+	"strconv"
 	"strings"
 
 	"github.com/crossplane/crossplane-runtime/v2/pkg/resource"
@@ -30,6 +34,12 @@ const (
 	errExtractCredentials   = "cannot extract credentials"
 	errUnmarshalCredentials = "cannot unmarshal freeipa credentials as JSON"
 	errWriteCACertificate   = "cannot write the CA certificate to a file"
+	errRequiredKey          = "credentials must hold a non-empty string %q"
+	errHost                 = "credentials \"host\" must be a hostname or an IP address with an optional port"
+	errInsecure             = "credentials \"insecure\" must be a boolean"
+	errCACertificateNotPEM  = "credentials \"ca_certificate\" must be the PEM content of the CA certificate, not a path"
+	errCACertificateTooBig  = "credentials \"ca_certificate\" is larger than 1 MiB"
+	errCACertificateInvalid = "credentials \"ca_certificate\" holds no valid PEM certificate"
 
 	// FreeIPA Terraform provider configuration attribute names.
 	keyHost          = "host"
@@ -39,7 +49,13 @@ const (
 	keyCACertificate = "ca_certificate"
 
 	pemPrefix = "-----BEGIN"
+
+	// maxCACertificateSize bounds the CA bundle taken from the credentials.
+	maxCACertificateSize = 1 << 20
 )
+
+// hostnameRE matches a hostname and, with it, an IPv4 address.
+var hostnameRE = regexp.MustCompile(`^[A-Za-z0-9]([A-Za-z0-9-]{0,61}[A-Za-z0-9])?(\.[A-Za-z0-9]([A-Za-z0-9-]{0,61}[A-Za-z0-9])?)*$`)
 
 // TerraformSetupBuilder builds Terraform a terraform.SetupFn function which
 // returns Terraform provider setup configuration
@@ -79,40 +95,123 @@ func TerraformSetupBuilder(version, providerSource, providerVersion string) terr
 }
 
 // providerConfiguration maps the credentials to the FreeIPA Terraform provider
-// configuration. `host` is required; `username` and `password` are required by
-// the provider at connection time. The provider reads `ca_certificate` from a
-// file: a path is passed through, while PEM content (which is what a Secret
-// usually holds) is written to a file under dir first.
+// configuration. The credentials are written by whoever may create a
+// ProviderConfig, so nothing in them is trusted.
+//
+// Every attribute is set to a non-null value: the Terraform provider falls
+// back to the FREEIPA_* environment variables of the provider pod for each
+// attribute that is null, which would let a ProviderConfig send the pod's own
+// username and password to a host of its choosing.
+//
+// The Terraform provider reads `ca_certificate` from a file without a size
+// limit, so only PEM content is accepted and written to a file under dir; a
+// path would make the pod read any of its files, e.g. /dev/zero.
 func providerConfiguration(creds map[string]any, dir string) (map[string]any, error) {
 	cfg := map[string]any{}
-	for _, k := range []string{keyHost, keyUsername, keyPassword, keyInsecure} {
-		if v, ok := creds[k]; ok {
-			cfg[k] = v
+	for _, k := range []string{keyHost, keyUsername, keyPassword} {
+		v, ok := creds[k].(string)
+		if !ok || v == "" {
+			return nil, errors.Errorf(errRequiredKey, k)
 		}
+		cfg[k] = v
 	}
-	// insecure may be given as a string, e.g. from a Secret's stringData.
-	if v, ok := cfg[keyInsecure].(string); ok {
+	if !validHost(cfg[keyHost].(string)) { //nolint:forcetypeassert // set to a string above
+		return nil, errors.New(errHost)
+	}
+
+	switch v := creds[keyInsecure].(type) {
+	case nil:
+		cfg[keyInsecure] = false
+	case bool:
+		cfg[keyInsecure] = v
+	case string:
+		// insecure may be given as a string, e.g. from a Secret's stringData.
 		cfg[keyInsecure] = strings.EqualFold(strings.TrimSpace(v), "true")
+	default:
+		return nil, errors.New(errInsecure)
 	}
-	if v, ok := creds[keyCACertificate].(string); ok && v != "" {
-		if !strings.HasPrefix(strings.TrimSpace(v), pemPrefix) {
-			cfg[keyCACertificate] = v
-			return cfg, nil
-		}
-		path, err := writeCACertificate(v, dir)
-		if err != nil {
-			return nil, errors.Wrap(err, errWriteCACertificate)
-		}
-		cfg[keyCACertificate] = path
+
+	path, err := caCertificatePath(creds[keyCACertificate], dir)
+	if err != nil {
+		return nil, err
 	}
+	cfg[keyCACertificate] = path
 	return cfg, nil
+}
+
+// caCertificatePath checks the `ca_certificate` of the credentials and returns
+// the path of the file it is written to. It is empty without a certificate,
+// which makes the Terraform provider use the system trust store.
+func caCertificatePath(v any, dir string) (string, error) {
+	if v == nil {
+		return "", nil
+	}
+	pem, ok := v.(string)
+	if !ok {
+		return "", errors.New(errCACertificateNotPEM)
+	}
+	if pem == "" {
+		return "", nil
+	}
+	if err := checkCACertificate(pem); err != nil {
+		return "", err
+	}
+	path, err := writeCACertificate(pem, dir)
+	return path, errors.Wrap(err, errWriteCACertificate)
+}
+
+// validHost reports whether host is a hostname, an IPv4 address or a
+// bracketed IPv6 address, optionally followed by a port. The Terraform
+// provider puts the host into "https://<host>/ipa/..." as is, so anything
+// else could add user info, a path or a query to the URL.
+func validHost(host string) bool {
+	if rest, ok := strings.CutPrefix(host, "["); ok {
+		addr, port, ok := strings.Cut(rest, "]")
+		if !ok {
+			return false
+		}
+		ip, err := netip.ParseAddr(addr)
+		if err != nil || !ip.Is6() || ip.Zone() != "" {
+			return false
+		}
+		if port == "" {
+			return true
+		}
+		return strings.HasPrefix(port, ":") && validPort(port[1:])
+	}
+	name, port, hasPort := strings.Cut(host, ":")
+	if hasPort && !validPort(port) {
+		return false
+	}
+	return len(name) <= 253 && hostnameRE.MatchString(name)
+}
+
+func validPort(port string) bool {
+	// ParseUint takes no sign.
+	n, err := strconv.ParseUint(port, 10, 16)
+	return err == nil && n > 0
+}
+
+// checkCACertificate returns an error unless v is PEM content of a sane size
+// with at least one certificate in it. The errors do not quote the value.
+func checkCACertificate(v string) error {
+	if len(v) > maxCACertificateSize {
+		return errors.New(errCACertificateTooBig)
+	}
+	if !strings.HasPrefix(strings.TrimSpace(v), pemPrefix) {
+		return errors.New(errCACertificateNotPEM)
+	}
+	if !x509.NewCertPool().AppendCertsFromPEM([]byte(v)) {
+		return errors.New(errCACertificateInvalid)
+	}
+	return nil
 }
 
 // writeCACertificate writes the PEM content to a file named after its digest,
 // so ProviderConfigs with different CAs do not overwrite each other's file.
 func writeCACertificate(pem, dir string) (string, error) {
 	sum := sha256.Sum256([]byte(pem))
-	path := filepath.Join(dir, "freeipa-ca-"+hex.EncodeToString(sum[:8])+".pem")
+	path := filepath.Join(dir, "freeipa-ca-"+hex.EncodeToString(sum[:])+".pem")
 	if b, err := os.ReadFile(path); err == nil && string(b) == pem { //nolint:gosec // the path is built from a digest
 		return path, nil
 	}
